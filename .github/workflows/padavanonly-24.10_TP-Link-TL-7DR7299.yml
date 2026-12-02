@@ -11,6 +11,9 @@
 name: padavanonly-24.10_TP-Link-TL-7DR7299
 
 on:
+  push:
+    branches:
+      - codex/build-7dr7299-argon-20261203
   repository_dispatch:
   workflow_dispatch:
     inputs:
@@ -114,7 +117,7 @@ jobs:
     - name: 设置LAN IP地址（路由器登录地址）
       run: |
         cd openwrt
-        SET_IP=${{ github.event.inputs.LAN_IP }}
+        SET_IP=${{ github.event.inputs.LAN_IP || '192.168.6.1' }}
         if [[ $SET_IP =~ ^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$ ]]; then
             #修改immortalwrt.lan关联IP
             sed -i "s/192\.168\.[0-9]*\.[0-9]*/$SET_IP/g" $(find feeds/luci/modules/luci-mod-system -type f -name "flash.js")
@@ -128,7 +131,7 @@ jobs:
     - name: 设置默认主题
       run: |
         cd openwrt
-        THEME_NAME="${{ github.event.inputs.Default_Theme }}"
+        THEME_NAME="${{ github.event.inputs.Default_Theme || 'argon' }}"
         cat > package/base-files/files/etc/uci-defaults/99-set-default-theme << EOF
         #!/bin/sh
         
